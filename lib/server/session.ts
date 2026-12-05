@@ -3,10 +3,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 /**
- * Access modes
- *  - preview:       no INVITE_TOKEN configured. Story works, gift links are NEVER served.
- *  - private:       INVITE_TOKEN + SESSION_SECRET configured. Needs a signed session cookie.
- *  - misconfigured: INVITE_TOKEN set but SESSION_SECRET missing/short. Nobody gets in.
+ * The story itself is public. Access modes only decide whether real gift links can be served:
+ *  - preview:       no INVITE_TOKEN configured. Gift links are NEVER served.
+ *  - private:       INVITE_TOKEN + SESSION_SECRET configured. Links go only to sessions that
+ *                   came in through /open/<token> (the QR code).
+ *  - misconfigured: INVITE_TOKEN set but SESSION_SECRET missing/short. Gift links are NEVER served.
  */
 export type AccessMode = "preview" | "private" | "misconfigured";
 
@@ -83,14 +84,15 @@ const blank = (auth: boolean): Session => ({
   exp: Math.floor(Date.now() / 1000) + MAX_AGE,
 });
 
-/** Returns the verified session, or null when the caller is not allowed in. */
-export async function readSession(): Promise<Session | null> {
-  const mode = accessMode();
-  if (mode === "misconfigured") return null;
-  const existing = decode((await cookies()).get(COOKIE)?.value);
-  if (mode === "preview") return existing ?? blank(true);
-  return existing?.auth ? existing : null;
+/**
+ * The story is public: everyone gets a session. `auth` means "arrived through the private
+ * invitation link", and only such sessions can ever receive real gift links.
+ */
+export async function readSession(): Promise<Session> {
+  return decode((await cookies()).get(COOKIE)?.value) ?? blank(false);
 }
+
+export const isInvited = (s: Session) => accessMode() === "private" && s.auth;
 
 export async function writeSession(s: Session) {
   (await cookies()).set(COOKIE, encode(s), {

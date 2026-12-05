@@ -1,6 +1,6 @@
-import { giftUrl } from "@/lib/server/gifts";
-import { readSession, writeSession, type GiftId } from "@/lib/server/session";
-import { body, json, unauthorized } from "@/lib/server/api";
+import { giftUrl, needsInvite } from "@/lib/server/gifts";
+import { isInvited, readSession, writeSession, type GiftId } from "@/lib/server/session";
+import { body, json } from "@/lib/server/api";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,6 @@ type Choice = "amazon" | "sephora" | "both";
  */
 export async function POST(req: Request) {
   const s = await readSession();
-  if (!s) return unauthorized();
   const { choice } = await body<{ choice: Choice }>(req);
   if (choice !== "amazon" && choice !== "sephora" && choice !== "both") return json({ error: "bad choice" }, 400);
 
@@ -28,8 +27,9 @@ export async function POST(req: Request) {
   }
 
   return json({
+    needsInvite: needsInvite(isInvited(s)),
     gifts: ids.map((id) => {
-      const url = giftUrl(id);
+      const url = giftUrl(id, isInvited(s));
       return { id, live: !!url, url };
     }),
   });

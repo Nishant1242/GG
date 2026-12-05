@@ -612,6 +612,7 @@ export function Scene8({ p, patch, server, go, replay }: SceneProps) {
   const c = copy.scene8;
   const [step, setStep] = useState<"cups" | "gifts">(p.gifts.length ? "gifts" : "cups");
   const [gifts, setGifts] = useState<GiftResult[]>([]);
+  const [invitePrompt, setInvitePrompt] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const fetched = useRef(false);
@@ -624,6 +625,7 @@ export function Scene8({ p, patch, server, go, replay }: SceneProps) {
       if (!r.ok) throw new Error(String(r.status));
       const list = r.data.gifts as GiftResult[];
       setGifts(list);
+      setInvitePrompt(r.data.needsInvite === true);
       patch({ gifts: list.map((g) => g.id) });
       setStep("gifts");
       if (!silent) celebrate("big");
@@ -685,7 +687,7 @@ export function Scene8({ p, patch, server, go, replay }: SceneProps) {
   return (
     <Scene id="s8b">
       <Heading>{c.finalHeading}</Heading>
-      {gifts.some((g) => !g.live) && <p role="note" className="rounded-xl bg-pine px-3 py-2 text-base font-semibold">{c.previewNote}</p>}
+      {gifts.some((g) => !g.live) && <p role="note" className="rounded-xl bg-pine px-3 py-2 text-base font-semibold">{invitePrompt ? c.inviteNote : c.previewNote}</p>}
       <ul className="flex w-full flex-col gap-4">
         {list.map((g, i) => <GiftCard key={g.id} g={g} index={i} loading={loading} />)}
       </ul>

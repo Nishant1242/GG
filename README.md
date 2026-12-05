@@ -41,13 +41,14 @@ Each friend's hair, skin and shirt colours are in `suspects` in `config/story.ts
 
 ### How access works
 
-- `/open/<INVITE_TOKEN>` verifies the token (constant-time), sets a signed HttpOnly, SameSite=Lax (Secure in production) cookie, and redirects to `/`. A wrong token sets nothing.
-- Without that cookie, `/` shows a "private link" screen and every `/api/*` route returns 401.
-- The server decides everything sensitive: the Santa answer (only returned on a correct guess or after the third wrong one), the December check (sets a signed `bonus` flag), and the gift links. `Both` returns 403 until the bonus flag is set. Without the bonus, only one single gift can be unwrapped.
-- Gift URLs are only returned in private mode and only if set to a valid `https` URL. They are held in memory in the browser and never written to localStorage.
-- `localStorage` (`alvina-story-v1`) stores only story progress and which cards were unwrapped. If storage is blocked the story still works; it just won't resume.
+- **The story is public.** Anyone with the site address can play it. The Santa answer is still only revealed by the server after a correct (or third wrong) guess.
+- **Gift links are the only protected part.** `/open/<INVITE_TOKEN>` (the QR target) verifies the token in constant time, sets a signed HttpOnly, SameSite=Lax (Secure in production) cookie, and redirects to `/`. Only sessions with that cookie ever receive real gift links.
+- Someone who plays the story without the QR sees the gift cards, but the buttons stay disabled with a note to scan the card. They never receive a link.
+- The December check is verified server-side (signed `bonus` flag). `Both` returns 403 until it is set. Without the bonus, only one single gift can be unwrapped.
+- Gift URLs are held in memory in the browser and never written to localStorage.
+- `localStorage` (`alvina-story-v1`) stores only story progress and which cards were unwrapped. The ↺ button clears it and the server-side flags.
 - The site never says a card was redeemed: the retailer handles that.
-- If `INVITE_TOKEN` is set but `SESSION_SECRET` is missing/short, nobody can enter (fail closed).
+- If `INVITE_TOKEN` is unset, or set without a 16+ char `SESSION_SECRET`, no gift link is ever served (preview cards only).
 
 ## Deploy to Vercel
 

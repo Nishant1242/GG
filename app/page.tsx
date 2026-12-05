@@ -1,10 +1,8 @@
-import { readSession } from "@/lib/server/session";
 import { Story } from "@/components/Story";
-import { Locked } from "@/components/Locked";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const session = await readSession();
-  return session ? <Story /> : <Locked />;
+// The story is public. Only real gift links require the private invitation link.
+export default function Home() {
+  return <Story />;
 }

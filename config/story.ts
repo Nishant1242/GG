@@ -142,6 +142,7 @@ export const copy = {
     blurbs: { amazon: "For your extremely necessary little purchases.", sephora: "A contribution to the glow." },
     previewBadge: "Preview card",
     previewNote: "Preview mode: real gift links aren’t configured yet, so the redemption buttons are switched off.",
+    inviteNote: "Your real gift links unlock when you open this page from the QR code on your card. Scan it again to claim them.",
     retailerNote: "Redemption happens on the retailer’s own site.",
     closingFallback: "Happy birthday month and Merry Christmas, Alvina.",
     ps: "P.S. Can I still have one sip?",

@@ -12,13 +12,13 @@ function link(id: GiftId): string | null {
   }
 }
 
-/** Links are only ever served in private mode; preview mode always returns null. */
-export function giftUrl(id: GiftId): string | null {
-  return accessMode() === "private" ? link(id) : null;
+/** Links are only ever served to an invited session in private mode. */
+export function giftUrl(id: GiftId, invited: boolean): string | null {
+  return invited && accessMode() === "private" ? link(id) : null;
 }
 
-/** Non-sensitive: whether each card is live (never includes the URL). */
-export function giftStatus() {
-  const live = accessMode() === "private";
-  return { amazon: live && !!link("amazon"), sephora: live && !!link("sephora") };
+/** True when real links exist but this visitor didn't arrive through the private link. */
+export function needsInvite(invited: boolean): boolean {
+  return accessMode() === "private" && !invited && !!(link("amazon") || link("sephora"));
 }
+
