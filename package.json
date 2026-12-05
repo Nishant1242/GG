@@ -1,0 +1,31 @@
+{
+  "name": "alvina-secret-santa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alvina & the Suspiciously Thoughtful Santa — a personal interactive gift site.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "qr": "node scripts/generate-qr.mjs"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "motion": "^15.0.1",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
